@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 function miluyi_settings() { return array('hero_1'=>array('Headline, first line','Technology built in Ibadan.'),
 'hero_2'=>array('Headline, coloured line','Made to travel.'),
 'lead'=>array('Introduction','Miluyi designs brands, websites and apps for businesses in Nigeria, the UK and the US, and is building products of its own.'),
-'phone'=>array('Phone and WhatsApp number','+234 814 199 5827'),
+'phone'=>array('Phone and WhatsApp number','+234 705 636 4242'),
 'linkedin'=>array('LinkedIn address','https://linkedin.com/in/ademiluyisunday'),
 'clients'=>array('Client names, one per line','Care Wise Academy
 Apex Education Services
@@ -173,6 +173,13 @@ function miluyi_socials( $owner, $links ) {
 	}
 	echo '</div>';
 }
+
+/* Replaces the previous company number once, if it was saved in the Customizer. */
+add_action( 'init', function () {
+	if ( get_option( 'miluyi_phone_v2' ) ) { return; }
+	update_option( 'miluyi_phone_v2', 1 );
+	if ( '2348141995827' === preg_replace( '/\D/', '', (string) get_theme_mod( 'miluyi_phone' ) ) ) { remove_theme_mod( 'miluyi_phone' ); }
+} );
 
 /* Corrects two project addresses once, leaving any you have edited. */
 add_action( 'init', function () {
