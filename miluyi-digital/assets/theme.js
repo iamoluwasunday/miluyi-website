@@ -1,4 +1,21 @@
 (()=>{
+(()=>{const all=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const add=(t,c)=>{const e=document.createElement(t);e.className=c;document.body.appendChild(e);return e};
+const bar=add('div','fx-bar'),top=add('button','fx-top');bar.setAttribute('aria-hidden','true');top.type='button';top.textContent='\u2191';top.setAttribute('aria-label','Back to top');
+top.onclick=()=>scrollTo({top:0,behavior:calm?'auto':'smooth'});
+const links=all('header nav a').filter(a=>a.hash&&document.getElementById(a.hash.slice(1)));
+const onScroll=()=>{const h=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+(h>0?Math.min(scrollY/h,1):0)+')';
+document.documentElement.classList.toggle('scrolled',scrollY>40);top.classList.toggle('on',scrollY>600);
+let cur;links.forEach(a=>{if(document.getElementById(a.hash.slice(1)).getBoundingClientRect().top<innerHeight*.4)cur=a});links.forEach(a=>a.classList.toggle('on',a===cur))};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+all('.rv').forEach(e=>{const i=[...e.parentNode.children].indexOf(e);e.style.animationDelay=(i%3)*.12+'s'});
+if(calm||!fine)return;
+const glow=add('div','fx-glow');glow.setAttribute('aria-hidden','true');
+addEventListener('pointermove',e=>{glow.style.opacity=1;glow.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)'},{passive:true});
+all('.card,.job').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,m=r.width>600?3:8;
+c.style.transform='perspective(900px) rotateX('+(-y*m)+'deg) rotateY('+(x*m)+'deg) translateY(-6px)'});c.addEventListener('pointerleave',()=>c.style.transform='')});
+all('.btn').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.setProperty('--mx',(e.clientX-r.left-r.width/2)*.12+'px');b.style.setProperty('--my',(e.clientY-r.top-r.height/2)*.22+'px')});
+b.addEventListener('pointerleave',()=>{b.style.removeProperty('--mx');b.style.removeProperty('--my')})})})();
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
