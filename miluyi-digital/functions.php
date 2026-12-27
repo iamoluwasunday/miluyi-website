@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 function miluyi_settings() { return array('hero_1'=>array('Headline, first line','Technology built in Ibadan.'),
 'hero_2'=>array('Headline, coloured line','Made to travel.'),
-'lead'=>array('Introduction','Miluyi designs brands, websites and apps for businesses in Nigeria, the UK and the US, and is building products of its own.'),
+'lead'=>array('Introduction','Miluyi designs brands, websites and apps for businesses in Nigeria, the UK and the US.'),
 'phone'=>array('Phone and WhatsApp number','+234 705 636 4242'),
 'linkedin'=>array('LinkedIn address','https://linkedin.com/in/ademiluyisunday'),
 'clients'=>array('Client names, one per line','Care Wise Academy
@@ -34,7 +34,7 @@ Audrey Hulburd'),
 'stat3_t'=>array('Figure 3 caption','Better visibility on some sites after a UI/UX redesign.'),
 'road1'=>array('Roadmap: today','Brands, websites, apps and support for businesses in three countries.'),
 'road2'=>array('Roadmap: now building','Naija Homes and EveryDay Events by Miluyi.'),
-'road3'=>array('Roadmap: next','More products that solve everyday problems, supported by the same team standards.'),
+'road3'=>array('Roadmap: next','Products that solve everyday problems, supported by the same team standards.'),
 'social_facebook'=>array('Miluyi Facebook link',''),
 'social_instagram'=>array('Miluyi Instagram link',''),
 'social_linkedin'=>array('Miluyi LinkedIn link',''),
@@ -134,6 +134,8 @@ add_action( 'customize_register', function ( $wpc ) {
 		$wpc->add_setting( 'miluyi_' . $k, array( 'default' => $s[1], 'sanitize_callback' => ( 'linkedin' === $k || 0 === strpos( $k, 'social_' ) ) ? 'esc_url_raw' : 'sanitize_textarea_field' ) );
 		$wpc->add_control( 'miluyi_' . $k, array( 'label' => $s[0], 'section' => 'miluyi', 'type' => $long ? 'textarea' : 'text' ) );
 	}
+	$wpc->add_setting( 'miluyi_show_products', array( 'default' => '', 'sanitize_callback' => 'rest_sanitize_boolean' ) );
+	$wpc->add_control( 'miluyi_show_products', array( 'label' => 'Show the products section', 'section' => 'miluyi', 'type' => 'checkbox' ) );
 } );
 
 /* Starter content, added once on first activation so it can be edited. */
