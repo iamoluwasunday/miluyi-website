@@ -15,7 +15,7 @@
 if ( has_nav_menu( 'primary' ) ) {
 	wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'depth' => 1 ) );
 } else {
-	foreach ( array( 'services' => 'Services', 'products' => 'Products', 'work' => 'Work', 'company' => 'Company', 'contact' => 'Contact' ) as $a => $l ) {
+	foreach ( array( 'services' => 'Services', 'products' => 'Products', 'work' => 'Work', 'about' => 'About', 'faq' => 'FAQ', 'contact' => 'Contact' ) as $a => $l ) {
 		if ( 'products' === $a && ! get_theme_mod( 'miluyi_show_products' ) ) { continue; }
 		echo '<a class="l" href="' . esc_url( home_url( '/#' . $a ) ) . '">' . esc_html( $l ) . '</a>';
 	}

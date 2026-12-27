@@ -35,6 +35,10 @@ Audrey Hulburd'),
 'road1'=>array('Roadmap: today','Brands, websites, apps and support for businesses in three countries.'),
 'road2'=>array('Roadmap: now building','Naija Homes and EveryDay Events by Miluyi.'),
 'road3'=>array('Roadmap: next','Products that solve everyday problems, supported by the same team standards.'),
+'about'=>array('About: introduction','Miluyi Digital Solutions is a registered business in Ibadan, Nigeria (BN 3774770). We design and build websites, apps and digital products for clients globally. We have incredible clients in Nigeria, the UK and the US.'),
+'founder'=>array('About: the founder','Sunday Ademiluyi is an IT professional who works across digital project management, brand design and content strategy. He started Miluyi Digital Solutions out of his interest in graphic content, and over the years has grown the skills he acquired into a service-providing agency in the design space.'),
+'education'=>array('About: education, one per line','HND in Computer Science, The Polytechnic Ibadan, 2022
+ND in Computer Science, The Polytechnic Ibadan, 2016'),
 'social_facebook'=>array('Miluyi Facebook link',''),
 'social_instagram'=>array('Miluyi Instagram link',''),
 'social_linkedin'=>array('Miluyi LinkedIn link',''),
@@ -64,6 +68,8 @@ function miluyi_types() {
 		'miluyi_project' => array( 'Project', 'Projects', 'dashicons-portfolio' ),
 		'miluyi_product' => array( 'Product', 'Products', 'dashicons-smartphone' ),
 		'miluyi_brand'   => array( 'Social brand', 'Social brands', 'dashicons-share' ),
+		'miluyi_case'    => array( 'Case study', 'Case studies', 'dashicons-analytics' ),
+		'miluyi_faq'     => array( 'Question', 'FAQ', 'dashicons-editor-help' ),
 	);
 	foreach ( $types as $slug => $t ) {
 		register_post_type( $slug, array(
@@ -83,6 +89,8 @@ function miluyi_fields( $type ) {
 		'miluyi_project' => array( 'sector' => 'Sector and location', 'url' => 'Website address', 'group' => 'Filter group' ),
 		'miluyi_product' => array( 'status' => 'Status label', 'preview' => 'Preview when there is no featured image' ),
 		'miluyi_brand'   => array( 'facebook' => 'Facebook link', 'instagram' => 'Instagram link', 'linkedin' => 'LinkedIn link', 'x' => 'X link', 'tiktok' => 'TikTok link' ),
+		'miluyi_case'    => array( 'url' => 'Website address', 'challenge' => 'Challenge', 'approach' => 'Approach', 'delivered' => 'What we delivered, one per line' ),
+		'miluyi_faq'     => array(),
 	);
 	return $f[ $type ];
 }
@@ -94,7 +102,7 @@ function miluyi_choices( $key ) {
 }
 
 add_action( 'add_meta_boxes', function () {
-	foreach ( array( 'miluyi_service', 'miluyi_project', 'miluyi_product', 'miluyi_brand' ) as $type ) {
+	foreach ( array( 'miluyi_service', 'miluyi_project', 'miluyi_product', 'miluyi_brand', 'miluyi_case', 'miluyi_faq' ) as $type ) {
 		add_meta_box( 'miluyi_details', 'Details (put the description in Excerpt)', function ( $post ) {
 			wp_nonce_field( 'miluyi_save', 'miluyi_nonce' );
 			foreach ( miluyi_fields( $post->post_type ) as $key => $label ) {
@@ -107,6 +115,8 @@ add_action( 'add_meta_boxes', function () {
 						echo '<option value="' . esc_attr( $cv ) . '"' . selected( (string) $val, (string) $cv, false ) . '>' . esc_html( $cl ) . '</option>';
 					}
 					echo '</select>';
+				} elseif ( in_array( $key, array( 'challenge', 'approach', 'delivered' ), true ) ) {
+					echo '<textarea class="widefat" rows="4" name="miluyi_' . esc_attr( $key ) . '">' . esc_textarea( $val ) . '</textarea>';
 				} else {
 					echo '<input class="widefat" name="miluyi_' . esc_attr( $key ) . '" value="' . esc_attr( $val ) . '">';
 				}
@@ -123,14 +133,14 @@ add_action( 'save_post', function ( $id, $post ) {
 	foreach ( miluyi_fields( $post->post_type ) as $key => $label ) {
 		if ( ! isset( $_POST[ 'miluyi_' . $key ] ) ) { continue; }
 		$raw = wp_unslash( $_POST[ 'miluyi_' . $key ] );
-		update_post_meta( $id, '_miluyi_' . $key, in_array( $key, array( 'url', 'facebook', 'instagram', 'linkedin', 'x', 'tiktok' ), true ) ? esc_url_raw( $raw ) : sanitize_text_field( $raw ) );
+		update_post_meta( $id, '_miluyi_' . $key, in_array( $key, array( 'url', 'facebook', 'instagram', 'linkedin', 'x', 'tiktok' ), true ) ? esc_url_raw( $raw ) : sanitize_textarea_field( $raw ) );
 	}
 }, 10, 2 );
 
 add_action( 'customize_register', function ( $wpc ) {
 	$wpc->add_section( 'miluyi', array( 'title' => 'Miluyi home page', 'priority' => 30 ) );
 	foreach ( miluyi_settings() as $k => $s ) {
-		$long = in_array( $k, array( 'lead', 'clients' ), true ) || false !== strpos( $k, 'road' ) || '_t' === substr( $k, -2 );
+		$long = in_array( $k, array( 'lead', 'clients', 'about', 'founder', 'education' ), true ) || false !== strpos( $k, 'road' ) || '_t' === substr( $k, -2 );
 		$wpc->add_setting( 'miluyi_' . $k, array( 'default' => $s[1], 'sanitize_callback' => ( 'linkedin' === $k || 0 === strpos( $k, 'social_' ) ) ? 'esc_url_raw' : 'sanitize_textarea_field' ) );
 		$wpc->add_control( 'miluyi_' . $k, array( 'label' => $s[0], 'section' => 'miluyi', 'type' => $long ? 'textarea' : 'text' ) );
 	}
@@ -223,3 +233,35 @@ array('Audrey Hulburd','Portfolio website presenting paintings, collections and 
 		wp_insert_post( wp_slash( array( 'post_type' => 'miluyi_brand', 'post_status' => 'publish', 'post_title' => $b, 'menu_order' => $i ) ) );
 	}
 }, 20 );
+
+/* Adds the case studies and questions once. */
+add_action( 'init', function () {
+	if ( get_option( 'miluyi_pages' ) || ! get_option( 'miluyi_seeded' ) ) { return; }
+	update_option( 'miluyi_pages', 1 );
+	$add = function ( $type, $title, $text, $order ) {
+		return wp_insert_post( wp_slash( array( 'post_type' => $type, 'post_status' => 'publish', 'post_title' => $title, 'post_excerpt' => $text, 'menu_order' => $order ) ) );
+	};
+	foreach ( array(
+array('Apex Staffing','A recruitment and job board platform for a London staffing business, delivered from January 2024 to March 2025.','https://apexstaff.co.uk','Candidates and employers needed one place to find each other, apply and manage vacancies.','We built a job board with separate candidate and employer accounts using a premium WordPress theme. We then incorporated Tutor LMS into the platform so that applicants can get discounted certifications for jobs that require them (where applicable).','Candidate and employer accounts
+CV submission
+Job search with location filters'),
+array('RAETH Practice Solutions','A WordPress website for a US company that supports medical and dental practices, delivered from March to November 2024.','https://raethpracticesolutions.com','Explain a wide range of practice services and reach practices searching in their own state.','We organised the services clearly, created pages for each state and added a direct way to book a demo.','WordPress website with over 80 pages
+50 state pages built for search
+Demo booking through Calendly'),
+array('EGS Entertainment','A WordPress website for a Maryland-based events business focused on Nigerian and African entertainment, delivered from April to June 2023.','https://egsentertainment.com/','Show past events and services in one place, and make it easy for people to get in touch.','We built the site around the company’s services, event photos and testimonials.','WordPress website
+Event photo gallery
+Testimonials section
+Contact form'),
+	) as $i => $r ) {
+		$id = $add( 'miluyi_case', $r[0], $r[1], $i );
+		foreach ( array( 'url' => $r[2], 'challenge' => $r[3], 'approach' => $r[4], 'delivered' => $r[5] ) as $k => $v ) { update_post_meta( $id, '_miluyi_' . $k, wp_slash( $v ) ); }
+	}
+	foreach ( array(
+array('What services do you offer?','We design and build websites, web apps and digital products. We also handle graphic design, digital marketing, SEO, email marketing, IT support, project management and process automation.'),
+array('Do you work with clients outside Nigeria?','Yes. We serve clients in Nigeria, the UK and the US.'),
+array('Can I hire you for a single project?','Yes. You can hire us for one-off projects, such as a website, a set of designs, or mobile and web app designs.'),
+array('Do you offer ongoing support?','Yes. We can support and maintain your website after launch. This is a post-launch service we provide monthly.'),
+array('How do we get started?','Fill in the project brief on this website, or message us on WhatsApp at +234 705 636 4242. We will discuss what you need, your timeline and your budget.'),
+array('How long does a project take?','It depends on the complexity of the project. We agree a timeline with you after reviewing your requirements. We give you a run-through of what it would involve, then assess the requirements against third-party services where applicable. As a result, some projects run for weeks, while others run into months.'),
+	) as $i => $r ) { $add( 'miluyi_faq', $r[0], $r[1], $i ); }
+}, 25 );
