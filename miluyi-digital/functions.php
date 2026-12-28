@@ -265,3 +265,8 @@ array('How do we get started?','Fill in the project brief on this website, or me
 array('How long does a project take?','It depends on the complexity of the project. We agree a timeline with you after reviewing your requirements. We give you a run-through of what it would involve, then assess the requirements against third-party services where applicable. As a result, some projects run for weeks, while others run into months.'),
 	) as $i => $r ) { $add( 'miluyi_faq', $r[0], $r[1], $i ); }
 }, 25 );
+
+/* Brand favicon, until a Site Icon is set in the Customizer. */
+add_action( 'wp_head', function () {
+	if ( ! has_site_icon() ) { echo '<link rel="icon" href="' . esc_url( get_theme_file_uri( 'assets/favicon.svg' ) ) . '">'; }
+} );
