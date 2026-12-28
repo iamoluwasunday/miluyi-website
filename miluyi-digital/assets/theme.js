@@ -1,4 +1,14 @@
 (()=>{
+(()=>{const d=document.documentElement,n=document.querySelector('header nav');if(!n)return;
+const m=n.querySelector('.mode'),b=n.querySelector('.burger');
+const set=l=>{l?d.setAttribute('data-mode','light'):d.removeAttribute('data-mode');m.setAttribute('aria-label','Switch to '+(l?'dark':'light')+' mode')};
+let s=null;try{s=localStorage.getItem('miluyi-mode')}catch(e){}set(s==='light');
+m.onclick=()=>{const l=d.getAttribute('data-mode')!=='light';set(l);try{localStorage.setItem('miluyi-mode',l?'light':'dark')}catch(e){}};
+const menu=o=>{n.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};
+b.onclick=()=>menu(!n.classList.contains('open'));
+n.querySelector('.navwrap').addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+document.addEventListener('click',e=>{if(!n.contains(e.target))menu(false)});})();
 (()=>{const all=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const add=(t,c)=>{const e=document.createElement(t);e.className=c;document.body.appendChild(e);return e};
 const bar=add('div','fx-bar'),top=add('button','fx-top');bar.setAttribute('aria-hidden','true');top.type='button';top.textContent='\u2191';top.setAttribute('aria-label','Back to top');
