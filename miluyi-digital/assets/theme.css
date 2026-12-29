@@ -124,7 +124,7 @@ option{background:#1d004d}
 .logo svg{display:block;width:150px;height:auto}.logo img{display:block;width:150px;height:auto}
 
 header nav{gap:14px;padding:9px 14px 9px 18px}
-header .logo{margin-right:auto;width:auto}.logo svg,.logo img{display:block;width:190px;height:auto}
+header .logo{margin-right:auto;width:auto}.logo svg,.logo img{display:block;width:168px;height:auto}
 .logo .lg-l,:root[data-mode="light"] .logo .lg-d{display:none}:root[data-mode="light"] .logo .lg-l{display:block}
 .navwrap{display:flex;align-items:center;gap:26px;margin-right:8px}
 .tool{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
@@ -139,7 +139,7 @@ nav.open .navwrap{display:flex;animation:fade .3s ease}
 .navwrap a.l,.navwrap ul a{display:block;padding:12px 6px;font-size:1rem!important}
 .navwrap ul{display:flex;flex-direction:column;gap:2px!important}
 header nav{background:rgba(29,0,77,.94)}}
-@media(max-width:420px){.logo svg,.logo img{width:156px}}
+@media(max-width:420px){.logo svg,.logo img{width:142px}}
 :root[data-mode="light"]{color-scheme:light;--bg:#faf8ff;--bg2:#fff;--glass:rgba(255,255,255,.75);--line:rgba(29,0,77,.14);--ink:#1d004d;--mute:#4f4375;--blue:#6a1fe0;--cyan:#b84a00;--amber:#b84a00}
 :root[data-mode="light"] header nav{background:rgba(255,255,255,.88);border-color:var(--line);box-shadow:0 14px 40px -24px rgba(29,0,77,.45)}
 :root[data-mode="light"] nav a.on{color:var(--blue)!important;text-shadow:none}
