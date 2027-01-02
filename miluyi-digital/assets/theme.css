@@ -151,6 +151,7 @@ header nav{background:rgba(29,0,77,.94)}}
 :root[data-mode="light"] .job small{color:color-mix(in srgb,var(--c) 45%,#1d004d)}
 :root[data-mode="light"] .job[data-k="next"]{--c:#b84a00}
 .navwrap ul{margin:0;padding:0;list-style:none}@media(max-width:1024px){.navwrap ul{flex-wrap:nowrap}}
+.copy p.tagline{color:var(--ink);font:700 1.15rem var(--fd)}.copy h4{font:700 1rem var(--fd);margin:4px 0 0}.copy ul{list-style:disc;margin:0;padding:0 0 0 20px;display:grid;gap:6px;color:var(--mute)}.copy ul li{list-style:disc}.copy li::marker{color:var(--amber)}.copy p.status{font-size:.88rem}.copy p.status strong{color:var(--ink)}
 
 img{max-width:100%;height:auto}[hidden]{display:none!important}
 .admin-bar header{top:32px}@media(max-width:782px){.admin-bar header{top:46px}}

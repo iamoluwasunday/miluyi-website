@@ -33,7 +33,7 @@ Audrey Hulburd'),
 'stat3'=>array('Figure 3','30–40%'),
 'stat3_t'=>array('Figure 3 caption','Better visibility on some sites after a UI/UX redesign.'),
 'road1'=>array('Roadmap: today','Brands, websites, apps and support for businesses in three countries.'),
-'road2'=>array('Roadmap: now building','Naija Homes and EveryDay Events by Miluyi.'),
+'road2'=>array('Roadmap: now building','Naija Homes, our property discovery and rental platform.'),
 'road3'=>array('Roadmap: next','Products that solve everyday problems, supported by the same team standards.'),
 'about'=>array('About: introduction','Miluyi Digital Solutions is a registered business in Ibadan, Nigeria (BN 3774770). We design and build websites, apps and digital products for clients globally. We have incredible clients in Nigeria, the UK and the US.'),
 'founder'=>array('About: the founder','Sunday Ademiluyi is an IT professional who works across digital project management, brand design and content strategy. He started Miluyi Digital Solutions out of his interest in graphic content, and over the years has grown the skills he acquired into a service-providing agency in the design space.'),
@@ -77,7 +77,7 @@ function miluyi_types() {
 			'public'       => false,
 			'show_ui'      => true,
 			'menu_icon'    => $t[2],
-			'supports'     => array( 'title', 'excerpt', 'thumbnail', 'page-attributes' ),
+			'supports'     => 'miluyi_product' === $slug ? array( 'title', 'editor', 'excerpt', 'thumbnail', 'page-attributes' ) : array( 'title', 'excerpt', 'thumbnail', 'page-attributes' ),
 		) );
 	}
 }
@@ -144,9 +144,23 @@ add_action( 'customize_register', function ( $wpc ) {
 		$wpc->add_setting( 'miluyi_' . $k, array( 'default' => $s[1], 'sanitize_callback' => ( 'linkedin' === $k || 0 === strpos( $k, 'social_' ) ) ? 'esc_url_raw' : 'sanitize_textarea_field' ) );
 		$wpc->add_control( 'miluyi_' . $k, array( 'label' => $s[0], 'section' => 'miluyi', 'type' => $long ? 'textarea' : 'text' ) );
 	}
-	$wpc->add_setting( 'miluyi_show_products', array( 'default' => '', 'sanitize_callback' => 'rest_sanitize_boolean' ) );
+	$wpc->add_setting( 'miluyi_show_products', array( 'default' => '1', 'sanitize_callback' => 'rest_sanitize_boolean' ) );
 	$wpc->add_control( 'miluyi_show_products', array( 'label' => 'Show the products section', 'section' => 'miluyi', 'type' => 'checkbox' ) );
 } );
+
+/* Bring untouched starter products up to date on sites that already had the theme. */
+add_action( 'init', function () {
+	if ( get_option( 'miluyi_products_v2' ) || ! get_option( 'miluyi_seeded' ) ) { return; }
+	foreach ( get_posts( array( 'post_type' => 'miluyi_product', 'post_status' => 'publish', 'numberposts' => -1 ) ) as $p ) {
+		if ( 'Naija Homes' === $p->post_title && 'A property discovery platform starting in Ibadan, built to help people find, check and follow up on places to live. Sunday is a co-creator and Miluyi is the engineering partner. Android app first.' === $p->post_excerpt ) {
+			wp_update_post( wp_slash( array( 'ID' => $p->ID, 'post_excerpt' => 'Property discovery, built for Nigeria.', 'post_content' => '<p>Naija Homes is a property discovery and rental platform being developed by Miluyi Digital Solutions.</p><p>The product is designed to help people discover rental properties across all 33 Local Government Areas of Oyo State, with clearer property information, transparent pricing and a more organised way to connect property seekers with owners and agents.</p><h4>What we’re building</h4><ul><li>Property discovery across Oyo State.</li><li>Structured location and property information.</li><li>Clearer visibility of rent and associated fees.</li><li>Property enquiries and viewing-request workflows.</li><li>Trust-focused listing verification and moderation.</li></ul><p class="status"><strong>Development status:</strong> Under active development. The platform is not yet a fully operational statewide property marketplace.</p><p class="status"><strong>Built by:</strong> Miluyi Digital Solutions, Ibadan, Nigeria.</p>' ) ) );
+			update_post_meta( $p->ID, '_miluyi_status', 'Under active development' );
+		} elseif ( 'EveryDay Events by Miluyi' === $p->post_title && 'Digital invitations, RSVPs and guest coordination for weddings, birthdays, naming ceremonies and family celebrations.' === $p->post_excerpt ) {
+			wp_update_post( array( 'ID' => $p->ID, 'post_status' => 'draft' ) );
+		}
+	}
+	update_option( 'miluyi_products_v2', 1 );
+}, 20 );
 
 /* Starter content, added once on first activation so it can be edited. */
 add_action( 'after_switch_theme', function () {
@@ -165,9 +179,10 @@ array('Social media','Post designs and a content plan that keep your pages activ
 array('Growth and support','SEO, analytics, email marketing, hosting help and maintenance.','SEO, Analytics, Maintenance',5),
 	) as $i => $r ) { $add( 'miluyi_service', $r[0], $r[1], $i, array( 'tags' => $r[2], 'icon' => $r[3] ) ); }
 	foreach ( array(
-array('Naija Homes','A property discovery platform starting in Ibadan, built to help people find, check and follow up on places to live. Sunday is a co-creator and Miluyi is the engineering partner. Android app first.','In development','home'),
-array('EveryDay Events by Miluyi','Digital invitations, RSVPs and guest coordination for weddings, birthdays, naming ceremonies and family celebrations.','In development','invite'),
+array('Naija Homes','Property discovery, built for Nigeria.','Under active development','home'),
 	) as $i => $r ) { $add( 'miluyi_product', $r[0], $r[1], $i, array( 'status' => $r[2], 'preview' => $r[3] ) ); }
+	foreach ( get_posts( array( 'post_type' => 'miluyi_product', 'title' => 'Naija Homes', 'post_status' => 'publish' ) ) as $p ) { wp_update_post( wp_slash( array( 'ID' => $p->ID, 'post_content' => '<p>Naija Homes is a property discovery and rental platform being developed by Miluyi Digital Solutions.</p><p>The product is designed to help people discover rental properties across all 33 Local Government Areas of Oyo State, with clearer property information, transparent pricing and a more organised way to connect property seekers with owners and agents.</p><h4>What we’re building</h4><ul><li>Property discovery across Oyo State.</li><li>Structured location and property information.</li><li>Clearer visibility of rent and associated fees.</li><li>Property enquiries and viewing-request workflows.</li><li>Trust-focused listing verification and moderation.</li></ul><p class="status"><strong>Development status:</strong> Under active development. The platform is not yet a fully operational statewide property marketplace.</p><p class="status"><strong>Built by:</strong> Miluyi Digital Solutions, Ibadan, Nigeria.</p>' ) ) ); }
+	update_option( 'miluyi_products_v2', 1 );
 	update_option( 'miluyi_seeded', 1 );
 } );
 
